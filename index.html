@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BÀI KIỂM TRA SỐ 1 CỦA BẠCH THÁI HÒA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#0d6efd;--danger:#d63384;--ok:#198754;--warn:#fd7e14;--text:#111;--muted:#6c757d;--bg:#f7f9fc;--blue:#0a3d91;--red:#c1121f;}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:"Lexend",system-ui,-apple-system,Segoe UI,Roboto,Arial;font-weight:600;font-size:15px;color:var(--text);letter-spacing:.4px;line-height:2;background:var(--bg);}
+    .hidden{display:none !important;}
+    .wrap{max-width:1000px;margin:0 auto;padding:16px 20px 40px}
+    .card{background:#fff;border:1px solid #e6e8ec;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.05);padding:20px;margin:14px 0;}
+    .center{text-align:center}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;user-select:none;box-shadow:0 4px 10px rgba(13,110,253,.2);}
+    .btn.secondary{background:#39424e}.btn.warn{background:var(--warn)}.btn.ok{background:var(--ok)}.btn.danger{background:var(--danger)}.btn:disabled{opacity:.6;cursor:not-allowed}
+
+    input[type=text], input[type=password]{width:100%;padding:10px 12px;border:1px solid #d8dde5;border-radius:10px;background:#fff;font:inherit;font-weight:600}
+    textarea{width:100%;padding:12px;border:1px solid #d8dde5;border-radius:12px;font:inherit;font-weight:600;min-height:84px}
+
+    .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+    .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
+
+    .topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e9ecef;padding:8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .timer{font-size:36px;color:#b10000}
+    .pill{padding:6px 10px;border-radius:999px;background:#eef2ff;color:#0a58ca}
+    .bar{height:12px;border-radius:999px;background:#f1f3f9;overflow:hidden;border:1px solid #e5e7ee}
+    .barfill{height:100%;background:linear-gradient(90deg,#dc2626,#ef4444);width:100%}
+
+    .qnav{display:flex;flex-wrap:wrap;gap:8px}
+    .qbtn{width:42px;height:42px;border-radius:9px;border:2px solid #082e6d;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800}
+    .qbtn.current{box-shadow:0 0 0 3px #ffcc00}
+    .qbtn.answered{box-shadow:inset 0 0 0 3px #16a34a}
+    .qbtn.unanswered{opacity:.95}
+
+    .qtitle{font-size:17px}
+    .qnum{color:var(--red)}
+    .opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #eaecef;border-radius:12px;margin:10px 0;cursor:pointer}
+    .opt input{margin-top:6px}
+    .img{max-width:100%;display:block;margin:10px auto;border-radius:12px;border:1px solid #e6e6e6}
+
+    .nextWrap{display:flex;justify-content:flex-end}
+    .arrow{font-size:20px;line-height:1}
+
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200}
+    .modal .card{max-width:760px}
+    .toast{position:fixed;right:12px;bottom:12px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;opacity:.95;z-index:999}
+    .muted{color:#6c757d}
+    .table{width:100%;border-collapse:collapse}.table th,.table td{border:1px solid #e6e6e6;padding:8px 10px;text-align:left}
+    .badge{display:inline-block;padding:2px 10px;border-radius:10px;background:#eef2ff}
+  </style>
+</head>
+<body>
+
+<div id="screenPassword" class="wrap">
+  <div class="card">
+    <h1 class="center">BÀI KIỂM TRA SỐ 1 CỦA BẠCH THÁI HÒA</h1>
+    <p class="center muted mt8">Nhập mật khẩu để vào làm bài.</p>
+    <div class="row mt16" style="max-width:520px;margin:0 auto">
+      <input id="pw" type="password" placeholder="Nhập mật khẩu" autofocus />
+      <button class="btn" onclick="handlePassword()">Vào</button>
+    </div>
+    <p id="pwMsg" class="center muted mt12"></p>
+  </div>
+</div>
+
+<div id="screenReady" class="wrap hidden">
+  <div class="card center">
+    <h2>Bạn đã sẵn sàng làm bài thi?</h2>
+    <p class="muted">Thời gian: <strong>80 phút</strong>. Bấm nút để bắt đầu và chuyển sang giao diện làm bài.</p>
+    <button class="btn ok" onclick="startExam()"><span class="arrow">▶</span> Bắt đầu làm bài</button>
+  </div>
+</div>
+
+<div id="screenExam" class="hidden">
+  <div class="topbar">
+    <div><span class="pill" id="who">BẠCH THÁI HÒA</span></div>
+    <div>
+      <div class="timer"><strong>⏳ <span id="clock">80:00</span></strong></div>
+      <div class="bar mt8"><div id="timebar" class="barfill" style="width:100%"></div></div>
+    </div>
+    <div style="width:120px"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div id="qNav" class="qnav mt8"></div>
+    </div>
+    <div id="qBox" class="card"></div>
+    <div class="nextWrap">
+      <button id="nextBtn" class="btn mt12" onclick="goNext()"><span class="arrow">➜</span> Câu tiếp</button>
+      <button id="submitBtnBottom" class="btn warn mt12 hidden" onclick="confirmSubmit()">Nộp bài</button>
+    </div>
+  </div>
+</div>
+
+<div id="screenResult" class="wrap hidden">
+  <div class="card">
+    <h2>Kết quả đã ghi nhận</h2>
+    <p class="muted" id="resultMeta"></p>
+    <div id="scoreBox" class="mt12"></div>
+    <div id="resultTableWrap" class="mt16"></div>
+  </div>
+  <div class="card">
+    <h3>Câu hỏi phụ</h3>
+    <p><strong>Bạn nghĩ mình được bao nhiêu điểm?</strong></p>
+    <div id="selfEval" class="row mt8"></div>
+    <button class="btn ok mt12" onclick="saveSelfEval()">Lưu lựa chọn</button>
+  </div>
+  <div class="card">
+    <div class="row">
+      <button class="btn secondary" onclick="downloadFile()">Tải tệp kết quả (.json)</button>
+      <button class="btn ok" onclick="sendEmail()">Gửi kết quả qua email</button>
+    </div>
+    <p class="muted mt12">* GitHub Pages là trang tĩnh: muốn tự động gửi email 100% cần tích hợp dịch vụ ngoài (đã gắn sẵn EmailJS, điền khóa để dùng).</p>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3>Còn câu hỏi chưa làm</h3>
+    <p>Danh sách câu chưa làm: <span id="unansweredList"></span></p>
+    <div class="row mt16">
+      <button class="btn" onclick="closeModal()">Quay lại làm tiếp</button>
+      <button class="btn danger" onclick="forceSubmit()">Bỏ qua các câu hỏi chưa làm</button>
+    </div>
+  </div>
+</div>
+
+<div id="timeAlert" class="modal hidden" role="alertdialog" aria-modal="true">
+  <div class="card center">
+    <h2 style="color:#b10000">Cảnh báo thời gian</h2>
+    <div id="timeAlertMsg" style="font-size:20px;margin-top:6px"></div>
+    <button class="btn mt16" onclick="closeTimeAlert()">Bỏ qua thông báo</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const PASSWORD="218"; const EXAM_MINUTES=80;
+const USE_EMAILJS=false; const EMAILJS={serviceId:"YOUR_SERVICE_ID",templateId:"YOUR_TEMPLATE_ID",publicKey:"YOUR_PUBLIC_KEY"};
+
+const questions=[
+{id:1,type:'mcq',text:'Câu <span class="qnum">1</span>. Trong các số sau số nào là bội của 8?',options:{A:'4',B:'-4',C:'1',D:'-16'}},
+{id:2,type:'mcq',text:'Câu <span class="qnum">2</span>. Kết quả của phép tính (−5).20 bằng:',options:{A:'−100',B:'100',C:'−15',D:'15'}},
+{id:3,type:'mcq',text:'Câu <span class="qnum">3</span>. Số nào sau đây chia hết cho 5 mà không chia hết cho 2?',options:{A:'124',B:'320',C:'635',D:'799'}},
+{id:4,type:'mcq',text:'Câu <span class="qnum">4</span>. Chất nào ở bảng sau có nhiệt độ đông đặc thấp nhất?',img:'assets/bang-nhiet-do.png',options:{A:'Thủy ngân',B:'Rượu',C:'Băng phiến',D:'Nước'}},
+{id:5,type:'mcq',text:'Câu <span class="qnum">5</span>. Số đối của 5 là:',options:{A:'5',B:'−3',C:'−5',D:'4'}},
+{id:6,type:'mcq',text:'Câu <span class="qnum">6</span>. Tập hợp P = {x ∈ ℤ / −5 ≤ x < 4} viết dưới dạng liệt kê là:',options:{A:'{−5, −4, −3, −2, −1, 0, 1, 2, 3}',B:'{−5, −4, −3, −2, −1, 1, 2, 3}',C:'{−5, −4, −3, −2, −1, 0, 1, 2, 3}',D:'{−5, −4, −3,  −2, −1, 0, 1, 2}'}},
+{id:7,type:'mcq',text:'Câu <span class="qnum">7</span>. Các điểm D và A ở hình sau biểu diễn các số nguyên nào?',img:'assets/tia-so.png',options:{A:'5 và −3',B:'−3 và −5',C:'−5 và 3',D:'5 và 3'}},
+{id:8,type:'mcq',text:'Câu <span class="qnum">8</span>. Tập hợp tất cả các ước số nguyên của 5 là:',options:{A:'Ư(5) = {1; 5}',B:'Ư(5) = {−5; −1; 0; 1; 5}',C:'Ư(5) = {−1; −5}',D:'Ư(5) = {−5; −1; 1; 5}'}},
+{id:9,type:'mcq',text:'Câu <span class="qnum">9</span>. Cho hình vẽ dưới đây. Khẳng định nào sau đây là đúng?',img:'assets/luc-giac.png',options:{A:'OPQ là tam giác đều',B:'MNPQ là hình lục giác đều',C:'NPOM là hình thang cân',D:'MQRS là hình bình hành'}},
+{id:10,type:'mcq',text:'Câu <span class="qnum">10</span>. Hình thoi ABCD có AC = 9 cm, BD = 10 cm. Diện tích hình thoi là:',options:{A:'19 cm²',B:'45 cm²',C:'180 cm²',D:'90 cm²'}},
+{id:11,type:'mcq',text:'Câu <span class="qnum">11</span>. Trong các biển báo sau, hình nào có trục đối xứng?',img:'assets/bien-bao.png',options:{A:'Hình 1, hình 4',B:'Hình 1, hình 3',C:'Hình 2, hình 3',D:'Hình 2, hình 4'}},
+{id:12,type:'mcq',text:'Câu <span class="qnum">12</span>. Trong các logo xe sau, hình có tâm đối xứng là:',img:'assets/logo-xe.png',options:{A:'Hình a',B:'Hình b',C:'Hình c',D:'Hình d'}},
+{id:13,type:'parts',text:'Câu <span class="qnum">13</span>. Thực hiện phép tính (tính nhanh nếu có thể):',parts:[{k:'a',t:'(127 − 27)'},{k:'b',t:'(−37).15 + 15.(−63)'},{k:'c',t:'(2025 − 12) − (2025 + 52)'}]},
+{id:14,type:'parts',text:'Câu <span class="qnum">14</span>. Tìm số nguyên x biết:',parts:[{k:'a',t:'6x + 10 = −2'},{k:'b',t:'(3x − 7) − 3 = −8'}]},
+{id:15,type:'text',text:'Câu <span class="qnum">15</span>. 80 vở, 64 tập giấy, 72 bút chia thành các phần thưởng như nhau. Hỏi chia nhiều nhất được bao nhiêu phần? Mỗi phần có bao nhiêu vở, tập giấy, bút?'},
+{id:16,type:'parts',text:'Câu <span class="qnum">16</span>. Mảnh vườn hình chữ nhật 24m × 15m.',parts:[{k:'a',t:'Tính chu vi.'},{k:'b',t:'Cứ 5 m² trồng 1 cây quất (30.000đ/cây). Tính tiền mua cây giống.'}]},
+{id:17,type:'parts',text:'Câu <span class="qnum">17</span>.',parts:[{k:'a',t:'Cho A = 1/3 + 2/3² + 3/3³ + … + 2025/3²⁰²⁵. Tìm số dư khi chia A cho 13.'},{k:'b',t:'Tìm số nguyên x sao cho (x⁴ + 3) chia hết cho (x − 3).'}]}
+];
+const answerKey={1:'D',2:'A',3:'C',4:'B',5:'C',6:'A',7:'C',8:'D',9:'A',10:'B',11:'B',12:'D'};
+
+let startedAt=null,finishedAt=null,timerId=null,remaining=EXAM_MINUTES*60;
+let current=1;let answers={};let alertShown={};
+const LSKEY='exam-state-v2';
+
+function saveState(){const payload={unlocked:true,startedAt:startedAt?startedAt.getTime():null,deadline:window._deadline||null,current,answers,finished:!!finishedAt};localStorage.setItem(LSKEY,JSON.stringify(payload));}
+function loadState(){try{const raw=localStorage.getItem(LSKEY);if(!raw)return null;return JSON.parse(raw);}catch(e){return null;}}
+function clearState(){localStorage.removeItem(LSKEY);}
+function byId(id){return document.getElementById(id)}
+function showToast(msg,ms=2200){const t=byId('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),ms);}
+
+function handlePassword(){const ok=byId('pw').value.trim()===PASSWORD;if(!ok){byId('pwMsg').textContent='Sai mật khẩu!';showToast('Mật khẩu chưa đúng');return;}byId('screenPassword').classList.add('hidden');byId('screenReady').classList.remove('hidden');const st=loadState()||{};localStorage.setItem(LSKEY,JSON.stringify({...st,unlocked:true}));}
+byId('pw').addEventListener('keydown',e=>{if(e.key==='Enter')handlePassword()});
+
+(function boot(){const st=loadState();if(st&&st.unlocked){if(st.finished){byId('screenPassword').classList.add('hidden');byId('screenReady').classList.add('hidden');byId('screenExam').classList.add('hidden');byId('screenResult').classList.remove('hidden');}else{byId('screenPassword').classList.add('hidden');byId('screenReady').classList.remove('hidden');}}})();
+
+function startExam(){const st=loadState();if(st&&st.deadline){startedAt=st.startedAt?new Date(st.startedAt):new Date();window._deadline=st.deadline;answers=st.answers||{};current=st.current||1;}else{startedAt=new Date();window._deadline=startedAt.getTime()+EXAM_MINUTES*60*1000;}byId('screenReady').classList.add('hidden');byId('screenExam').classList.remove('hidden');buildNav();renderQuestion(current);runTimer();saveState();}
+function runTimer(){updateRemaining();updateClock();timerId=setInterval(()=>{updateRemaining();updateClock();if(remaining<=0){clearInterval(timerId);showToast('Hết giờ! Hệ thống tự động nộp bài.');finalize(true);}},1000);}
+function updateRemaining(){const now=Date.now();remaining=Math.max(0,Math.floor((window._deadline-now)/1000));[900,600,300].forEach(sec=>{if(remaining===sec&&!alertShown[sec]){alertShown[sec]=true;byId('timeAlertMsg').innerHTML=`Còn <strong>${Math.floor(sec/60)} phút</strong>. Hãy tăng tốc!`;byId('timeAlert').classList.remove('hidden');}});}
+function updateClock(){const m=Math.floor(remaining/60).toString().padStart(2,'0');const s=Math.floor(remaining%60).toString().padStart(2,'0');byId('clock').textContent=`${m}:${s}`;const total=EXAM_MINUTES*60;const pct=Math.max(0,Math.min(100,(remaining/total)*100));byId('timebar').style.width=pct+'%';saveState();}
+function closeTimeAlert(){byId('timeAlert').classList.add('hidden');}
+
+function buildNav(){const wrap=byId('qNav');wrap.innerHTML='';questions.forEach(q=>{const b=document.createElement('button');b.className='qbtn';b.textContent=q.id;b.onclick=()=>{renderQuestion(q.id)};b.id=`qbtn-${q.id}`;wrap.appendChild(b);});updateNavState();}
+function isAnswered(qid){const q=questions.find(x=>x.id===qid);const v=answers[qid];if(q.type==='parts'){if(!v||typeof v!=='object')return false;return q.parts.every(p=>(v[p.k]&&v[p.k].trim().length>0));}else{return v!==undefined&&v!==null&&v!=='';}}
+function updateNavState(){questions.forEach(q=>{const btn=byId(`qbtn-${q.id}`);btn.classList.remove('current','answered','unanswered');if(current===q.id)btn.classList.add('current');btn.classList.add(isAnswered(q.id)?'answered':'unanswered');});}
+
+function renderQuestion(id){current=id;const q=questions.find(x=>x.id===id);const box=byId('qBox');let html=`<div class="qtitle"><strong>${q.text}</strong></div>`;if(q.img){html+=`<img class="img" src="${q.img}" alt="Hình minh hoạ câu ${q.id}">`;}if(q.type==='mcq'){html+=Object.entries(q.options).map(([k,v])=>{const checked=answers[id]===k?'checked':'';return `<label class="opt"><input type="radio" name="q${id}" value="${k}" ${checked} onchange="answers[${id}]=this.value; updateNavState(); saveState();"><div><strong>${k}.</strong> ${v}</div></label>`;}).join("");}else if(q.type==='parts'){const cur=(answers[id]&&typeof answers[id]==='object')?answers[id]:{};html+=q.parts.map(p=>{const val=(cur[p.k]||'');return `<div class="mt8"><div><strong>${p.k})</strong> ${p.t}</div><textarea oninput="if(!answers[${id}]) answers[${id}]={}; answers[${id}]['${p.k}']=this.value; updateNavState(); saveState();">${val}</textarea></div>`;}).join("");}else{const val=answers[id]||'';html+=`<textarea oninput="answers[${id}]=this.value; updateNavState(); saveState();">${val}</textarea>`;}box.innerHTML=html;if(id===questions[questions.length-1].id){byId('nextBtn').classList.add('hidden');byId('submitBtnBottom').classList.remove('hidden');}else{byId('nextBtn').classList.remove('hidden');byId('submitBtnBottom').classList.add('hidden');}updateNavState();saveState();}
+function goNext(){const idx=questions.findIndex(q=>q.id===current);if(idx<questions.length-1)renderQuestion(questions[idx+1].id);}
+
+function confirmSubmit(){const notDone=questions.filter(q=>!isAnswered(q.id)).map(q=>q.id);if(notDone.length){byId('unansweredList').textContent=notDone.join(', ');byId('modal').classList.remove('hidden');}else{finalize(false);}}
+function closeModal(){byId('modal').classList.add('hidden');}
+function forceSubmit(){closeModal();finalize(false);}
+
+function finalize(auto=false){finishedAt=new Date();clearInterval(timerId);byId('screenExam').classList.add('hidden');byId('screenResult').classList.remove('hidden');const usedSec=EXAM_MINUTES*60-Math.max(0,remaining);const usedMin=Math.round(usedSec/60);let correct=0,totalMc=0;Object.keys(answerKey).forEach(k=>{totalMc++;if(answers[+k]===answerKey[k])correct++;});byId('resultMeta').textContent=`BẠCH THÁI HÒA • Bắt đầu: ${new Date(window._deadline-EXAM_MINUTES*60*1000).toLocaleString()} • Kết thúc: ${finishedAt.toLocaleString()} • Thời gian làm: ~${usedMin} phút`;byId('scoreBox').innerHTML=`<div class="badge">Trắc nghiệm đúng: ${correct}/${totalMc}</div>`;let rows='';questions.forEach(q=>{const v=answers[q.id];let show='';if(q.type==='parts'){const cur=(v&&typeof v==='object')?v:{};show=q.parts.map(p=>`<div><strong>${p.k})</strong> ${ (cur[p.k]||'').replaceAll('<','&lt;').replaceAll('>','&gt;') || '<em class="muted">chưa nhập</em>' }</div>`).join('');}else{show=(q.type==='mcq')?(v||'<em class="muted">chưa chọn</em>'):(v? v.replaceAll('<','&lt;').replaceAll('>','&gt;') : '<em class="muted">chưa nhập</em>');}rows+=`<tr><td><strong>Câu ${q.id}</strong></td><td>${show}</td></tr>`;});byId('resultTableWrap').innerHTML=`<table class="table"><thead><tr><th>Câu</th><th>Trả lời</th></tr></thead><tbody>${rows}</tbody></table>`;const ranges=["0-1","1-2","2-3","3-4","4-5","5-6","6-7","7-8","8-9","9-10"];byId('selfEval').innerHTML=ranges.map((r,i)=>`<label class="opt" style="flex:1 1 180px"><input type="radio" name="selfscore" value="${r}"><div>${r} điểm</div></label>`).join("");window._resultPayload={title:"BÀI KIỂM TRA SỐ 1 CỦA BẠCH THÁI HÒA",student:"BẠCH THÁI HÒA",startedAt:new Date(window._deadline-EXAM_MINUTES*60*1000),finishedAt,usedSeconds:usedSec,answers,correctMcq:correct,totalMcq:totalMc};saveState();const st=loadState()||{};localStorage.setItem(LSKEY,JSON.stringify({...st,finished:true,answers,current,deadline:window._deadline,startedAt:(window._deadline-EXAM_MINUTES*60*1000)}));if(auto){downloadFile();}}
+function saveSelfEval(){const el=document.querySelector('input[name="selfscore"]:checked');if(!el){showToast('Hãy chọn một mốc điểm.');return;}window._resultPayload.selfEvaluation=el.value;showToast('Đã lưu tự đánh giá.');}
+function downloadFile(){const data=JSON.stringify(window._resultPayload,null,2);const blob=new Blob([data],{type:'application/json;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);const ts=new Date().toISOString().replace(/[:.]/g,'-');a.download=`ket-qua-bai-kiem-tra-${ts}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Đã tải tệp kết quả.');}
+function sendEmail(){const to="bachhoainhan2006@gmail.com";const subject=encodeURIComponent("Kết quả bài kiểm tra số 1");const body=encodeURIComponent(JSON.stringify(window._resultPayload,null,2));window.open(`mailto:${to}?subject=${subject}&body=${body}`,'_blank');if(USE_EMAILJS&&window.emailjs){emailjs.init(EMAILJS.publicKey);emailjs.send(EMAILJS.serviceId,EMAILJS.templateId,{content:body}).then(()=>showToast('Đã gửi qua EmailJS.'),()=>showToast('Gửi EmailJS thất bại.'));}}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&!byId('screenExam').classList.contains('hidden')){goNext();}});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</body>
+</html>
